@@ -1,0 +1,49 @@
+⨯ ReferenceError: DOMMatrix is not defined
+    at module evaluation (src\lib\documentProcessor.ts:3:7)
+    at module evaluation (src\app\api\documents\route.ts:6:1)
+    at Object.<anonymous> (C:\Users\douyu\Desktop\Explore\dou_notebook\.next\dev\server\app\api\documents\route.js:9:3)
+  1 | import { readFileSync } from 'fs';
+  2 | import { v4 as uuidv4 } from 'uuid';
+> 3 | const pdfParse = require('pdf-parse');
+    |       ^
+  4 | import { Document } from './vectorStore';
+  5 |
+  6 | interface TextSplitterOptions { {
+  page: '/api/documents'
+}
+ GET /api/documents 500 in 141ms (compile: 135ms, render: 7ms)
+⨯ ReferenceError: DOMMatrix is not defined
+    at module evaluation (src\lib\documentProcessor.ts:3:7)
+    at module evaluation (src\app\api\documents\route.ts:6:1)
+    at Object.<anonymous> (C:\Users\douyu\Desktop\Explore\dou_notebook\.next\dev\server\app\api\documents\route.js:9:3)
+  1 | import { readFileSync } from 'fs';
+  2 | import { v4 as uuidv4 } from 'uuid';
+> 3 | const pdfParse = require('pdf-parse');
+    |       ^
+  4 | import { Document } from './vectorStore';
+  5 |
+  6 | interface TextSplitterOptions { {
+  page: '/api/documents'
+}
+ POST /api/documents 500 in 94ms (compile: 90ms, render: 4ms)
+PS C:\Users\douyu\Desktop\Explore\dou_notebook> npm run dev
+
+> dou_notebook@0.1.0 dev
+> next dev
+
+▲ Next.js 16.1.5 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.103.12.36:3000
+- Environments: .env.local
+
+✓ Starting...
+✓ Ready in 533ms
+ GET / 200 in 237ms (compile: 162ms, render: 75ms)
+ GET /api/documents 200 in 116ms (compile: 109ms, render: 8ms)
+Warning: Cannot load "@napi-rs/canvas" package: "Error: Cannot find module '@napi-rs/canvas'
+Require stack:
+- C:\ROOT\node_modules\pdf-parse\dist\pdf-parse\cjs\index.cjs".
+Warning: Cannot polyfill `DOMMatrix`, rendering may be broken.
+Warning: Cannot polyfill `ImageData`, rendering may be broken.
+Warning: Cannot polyfill `Path2D`, rendering may be broken.
+ POST /api/documents 500 in 29ms (compile: 3ms, render: 26ms)

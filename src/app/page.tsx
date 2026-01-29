@@ -1,65 +1,134 @@
-import Image from "next/image";
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { DocumentUpload } from '@/components/DocumentUpload';
+import { ChatInterface } from '@/components/ChatInterface';
+import { BookOpen, Zap } from 'lucide-react';
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+  const [hasDocuments, setHasDocuments] = useState(false);
+  const [documentCount, setDocumentCount] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    fetchDocumentStats();
+  }, []);
+
+  const fetchDocumentStats = async () => {
+    try {
+      const response = await fetch('/api/documents');
+      const data = await response.json();
+      setDocumentCount(data.totalChunks || 0);
+      setHasDocuments(data.documents.length > 0);
+    } catch (error) {
+      console.error('Failed to fetch document stats:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDocumentUpload = () => {
+    setHasDocuments(true);
+    fetchDocumentStats();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin mb-4">
+            <Zap className="w-8 h-8 text-blue-600 mx-auto" />
+          </div>
+          <p className="text-gray-600">Loading...</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      {/* Header */}
+      <header className="bg-white shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 py-6">
+          <div className="flex items-center gap-3">
+            <BookOpen className="w-8 h-8 text-blue-600" />
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">NotebookLM Clone</h1>
+              <p className="text-sm text-gray-600">Local RAG with Ollama</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Sidebar */}
+          <div className="lg:col-span-1 space-y-6">
+            {/* Upload Section */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">Upload Documents</h2>
+              <DocumentUpload onUploadSuccess={handleDocumentUpload} />
+            </div>
+
+            {/* Stats Section */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Statistics</h3>
+              <div className="space-y-3">
+                <div className="p-3 bg-blue-50 rounded">
+                  <p className="text-sm text-gray-600">Document Chunks</p>
+                  <p className="text-2xl font-bold text-blue-600">{documentCount}</p>
+                </div>
+                <div className="p-3 bg-green-50 rounded">
+                  <p className="text-sm text-gray-600">Model</p>
+                  <p className="text-sm font-semibold text-green-600">Qwen3 (Ollama)</p>
+                </div>
+                <div className="p-3 bg-purple-50 rounded">
+                  <p className="text-sm text-gray-600">Status</p>
+                  <p className="text-sm font-semibold text-purple-600">
+                    {hasDocuments ? 'Ready' : 'Waiting for documents'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tips Section */}
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Tips</h3>
+              <ul className="space-y-2 text-sm text-gray-600">
+                <li>✓ Upload PDF or text documents</li>
+                <li>✓ Ask questions about content</li>
+                <li>✓ Get answers based on your documents</li>
+                <li>✓ View source citations</li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Chat Section */}
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-lg shadow-sm h-[600px] overflow-hidden">
+              {hasDocuments ? (
+                <ChatInterface />
+              ) : (
+                <div className="h-full flex items-center justify-center">
+                  <div className="text-center space-y-4">
+                    <BookOpen className="w-16 h-16 text-gray-300 mx-auto" />
+                    <p className="text-lg font-medium text-gray-600">No documents uploaded yet</p>
+                    <p className="text-sm text-gray-500">Upload documents to start asking questions</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-white border-t mt-8">
+        <div className="max-w-7xl mx-auto px-4 py-4 text-center text-sm text-gray-600">
+          <p>Powered by Next.js, Ollama, and LangChain</p>
+        </div>
+      </footer>
     </div>
   );
 }
